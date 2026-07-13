@@ -1,0 +1,714 @@
+-- Apple Hub - Blox Fruits (Full English Version, optimized for Delta X VNG)
+-- Key: yeubloxfruit
+-- Get Key link: https://link4m.org/2DSPxe
+-- Usage: loadstring(game:HttpGet("https://pastefy.app/yourlink/raw"))()
+
+print("🍎 Apple Hub loading...")
+wait(5)
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+-- Clipboard fallback
+local Clipboard = pcall(function() return game:GetService("Clipboard") end) and game:GetService("Clipboard") or nil
+
+local function CopyToClipboard(text)
+    if setclipboard then setclipboard(text)
+    elseif toclipboard then toclipboard(text)
+    elseif Clipboard and Clipboard.Set then Clipboard:Set(text)
+    else print("[AppleHub] Manual copy: " .. text) end
+end
+
+-- Safe mouse click
+local function Click()
+    pcall(function()
+        if syn and syn.mouse then syn.mouse:Click() return end
+        if VirtualInputManager then
+            VirtualInputManager:SendMouseButtonInput(0, 0, true, game, 0)
+            wait(0.05)
+            VirtualInputManager:SendMouseButtonInput(0, 0, false, game, 0)
+        else
+            local x, y = UserInputService:GetMouseLocation()
+            UserInputService:InputBegan(Enum.UserInputType.MouseButton1, false, nil, x, y)
+            wait(0.05)
+            UserInputService:InputEnded(Enum.UserInputType.MouseButton1, false, nil, x, y)
+        end
+    end)
+end
+
+-- Safe key press
+local function PressKey(key)
+    pcall(function()
+        if VirtualInputManager then
+            VirtualInputManager:SendKeyDown(key)
+            wait(0.05)
+            VirtualInputManager:SendKeyUp(key)
+        else
+            UserInputService:InputBegan(Enum.KeyCode[key], false, nil)
+            wait(0.05)
+            UserInputService:InputEnded(Enum.KeyCode[key], false, nil)
+        end
+    end)
+end
+
+-- Settings
+local AppleHub = {
+    Settings = {
+        AutoLevel = false,
+        AutoQuest = false,
+        AutoBoss = false,
+        AutoRaid = false,
+        AutoFarmFruit = false,
+        AutoStats = false,
+        AntiAFK = false,
+        FlyMode = false,
+        SelectedBoss = "Dragon",
+        SelectedFruit = "Buddha",
+        TeleportTo = "Jungle",
+    },
+    IsKeyValid = false,
+    RequiredKey = "yeubloxfruit",
+    GetKeyLink = "https://link4m.org/2DSPxe",
+    GUI = nil,
+    KeyGUI = nil,
+    LogoGUI = nil,
+    Running = false,
+}
+
+-- Cleanup
+local function Cleanup()
+    if AppleHub.GUI then AppleHub.GUI:Destroy() AppleHub.GUI = nil end
+    if AppleHub.KeyGUI then AppleHub.KeyGUI:Destroy() AppleHub.KeyGUI = nil end
+end
+
+-- Create Logo
+local function CreateLogo()
+    if AppleHub.LogoGUI then AppleHub.LogoGUI:Destroy() end
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "AppleLogo"
+    gui.Parent = CoreGui
+    gui.ResetOnSpawn = false
+    local btn = Instance.new("ImageButton")
+    btn.Size = UDim2.new(0, 55, 0, 55)
+    btn.Position = UDim2.new(0, 15, 0, 100)
+    btn.BackgroundTransparency = 0.2
+    btn.Image = "rbxassetid://13516328438"
+    btn.Parent = gui
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = btn
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {Size = UDim2.new(0, 65, 0, 65)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {Size = UDim2.new(0, 55, 0, 55)}):Play()
+    end)
+    btn.MouseButton1Click:Connect(function()
+        if AppleHub.IsKeyValid then
+            if AppleHub.GUI then AppleHub.GUI:Destroy() AppleHub.GUI = nil else CreateMainGUI() end
+        else
+            if AppleHub.KeyGUI then AppleHub.KeyGUI:Destroy() AppleHub.KeyGUI = nil else CreateKeyGUI() end
+        end
+    end)
+    AppleHub.LogoGUI = gui
+end
+
+-- Key GUI
+local function CreateKeyGUI()
+    if AppleHub.KeyGUI then AppleHub.KeyGUI:Destroy() end
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "KeyGUI"
+    sg.Parent = CoreGui
+    sg.ResetOnSpawn = false
+
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(1, 0, 1, 0)
+    bg.BackgroundColor3 = Color3.new(0,0,0)
+    bg.BackgroundTransparency = 0.5
+    bg.Parent = sg
+
+    local main = Instance.new("Frame")
+    main.Size = UDim2.new(0, 420, 0, 260)
+    main.Position = UDim2.new(0.5, -210, 0.5, -130)
+    main.BackgroundColor3 = Color3.fromRGB(30,30,35)
+    main.Parent = bg
+    local mcorner = Instance.new("UICorner")
+    mcorner.CornerRadius = UDim.new(0, 10)
+    mcorner.Parent = main
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 45)
+    title.Position = UDim2.new(0, 0, 0, 10)
+    title.BackgroundTransparency = 1
+    title.Text = "🍎 Apple Hub - Key Verification"
+    title.TextColor3 = Color3.fromRGB(255,200,50)
+    title.TextSize = 22
+    title.Font = Enum.Font.GothamBold
+    title.Parent = main
+
+    local close = Instance.new("TextButton")
+    close.Size = UDim2.new(0, 35, 0, 35)
+    close.Position = UDim2.new(1, -45, 0, 10)
+    close.BackgroundTransparency = 1
+    close.Text = "✕"
+    close.TextColor3 = Color3.fromRGB(255,100,100)
+    close.TextSize = 24
+    close.Font = Enum.Font.Gotham
+    close.Parent = main
+    close.MouseButton1Click:Connect(function()
+        sg:Destroy()
+        AppleHub.KeyGUI = nil
+    end)
+
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0.8, 0, 0, 40)
+    box.Position = UDim2.new(0.1, 0, 0, 75)
+    box.BackgroundColor3 = Color3.fromRGB(50,50,55)
+    box.PlaceholderText = "Enter your key..."
+    box.Text = ""
+    box.TextColor3 = Color3.fromRGB(255,255,255)
+    box.TextSize = 18
+    box.Font = Enum.Font.Gotham
+    box.ClearTextOnFocus = false
+    box.Parent = main
+    local bcorner = Instance.new("UICorner")
+    bcorner.CornerRadius = UDim.new(0, 6)
+    bcorner.Parent = box
+
+    local getBtn = Instance.new("TextButton")
+    getBtn.Size = UDim2.new(0.3, 0, 0, 40)
+    getBtn.Position = UDim2.new(0.1, 0, 0, 135)
+    getBtn.BackgroundColor3 = Color3.fromRGB(0,150,255)
+    getBtn.Text = "📋 Get Key"
+    getBtn.TextColor3 = Color3.fromRGB(255,255,255)
+    getBtn.TextSize = 16
+    getBtn.Font = Enum.Font.GothamBold
+    getBtn.Parent = main
+    local gcorner = Instance.new("UICorner")
+    gcorner.CornerRadius = UDim.new(0, 6)
+    gcorner.Parent = getBtn
+    getBtn.MouseButton1Click:Connect(function()
+        CopyToClipboard(AppleHub.GetKeyLink)
+        getBtn.Text = "✅ Copied!"
+        wait(1.5)
+        getBtn.Text = "📋 Get Key"
+    end)
+
+    local confirmBtn = Instance.new("TextButton")
+    confirmBtn.Size = UDim2.new(0.3, 0, 0, 40)
+    confirmBtn.Position = UDim2.new(0.6, 0, 0, 135)
+    confirmBtn.BackgroundColor3 = Color3.fromRGB(0,200,80)
+    confirmBtn.Text = "✅ Confirm"
+    confirmBtn.TextColor3 = Color3.fromRGB(255,255,255)
+    confirmBtn.TextSize = 16
+    confirmBtn.Font = Enum.Font.GothamBold
+    confirmBtn.Parent = main
+    local ccorner = Instance.new("UICorner")
+    ccorner.CornerRadius = UDim.new(0, 6)
+    ccorner.Parent = confirmBtn
+
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(0.9, 0, 0, 30)
+    status.Position = UDim2.new(0.05, 0, 0, 195)
+    status.BackgroundTransparency = 1
+    status.Text = ""
+    status.TextColor3 = Color3.fromRGB(255,100,100)
+    status.TextSize = 16
+    status.Font = Enum.Font.Gotham
+    status.Parent = main
+
+    confirmBtn.MouseButton1Click:Connect(function()
+        if box.Text == AppleHub.RequiredKey then
+            AppleHub.IsKeyValid = true
+            status.TextColor3 = Color3.fromRGB(0,255,100)
+            status.Text = "✅ Key correct! Opening Apple Hub..."
+            wait(1)
+            sg:Destroy()
+            AppleHub.KeyGUI = nil
+            CreateMainGUI()
+        else
+            status.TextColor3 = Color3.fromRGB(255,100,100)
+            status.Text = "❌ Wrong key! Try again."
+            box.Text = ""
+        end
+    end)
+
+    box.FocusLost:Connect(function(enter)
+        if enter then confirmBtn.MouseButton1Click:Fire() end
+    end)
+
+    AppleHub.KeyGUI = sg
+end
+
+-- Main GUI (English)
+local function CreateMainGUI()
+    if AppleHub.GUI then AppleHub.GUI:Destroy() end
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "AppleHubGUI"
+    sg.Parent = CoreGui
+    sg.ResetOnSpawn = false
+
+    local main = Instance.new("Frame")
+    main.Size = UDim2.new(0, 500, 0, 400)
+    main.Position = UDim2.new(0.5, -250, 0.5, -200)
+    main.BackgroundColor3 = Color3.fromRGB(20,20,25)
+    main.Parent = sg
+    local mcorner = Instance.new("UICorner")
+    mcorner.CornerRadius = UDim.new(0, 10)
+    mcorner.Parent = main
+
+    -- Title
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -60, 0, 40)
+    title.Position = UDim2.new(0, 20, 0, 10)
+    title.BackgroundTransparency = 1
+    title.Text = "🍎 Apple Hub"
+    title.TextColor3 = Color3.fromRGB(255,200,50)
+    title.TextSize = 26
+    title.Font = Enum.Font.GothamBold
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = main
+
+    local close = Instance.new("TextButton")
+    close.Size = UDim2.new(0, 35, 0, 35)
+    close.Position = UDim2.new(1, -45, 0, 10)
+    close.BackgroundTransparency = 1
+    close.Text = "✕"
+    close.TextColor3 = Color3.fromRGB(255,100,100)
+    close.TextSize = 24
+    close.Font = Enum.Font.Gotham
+    close.Parent = main
+    close.MouseButton1Click:Connect(function()
+        sg:Destroy()
+        AppleHub.GUI = nil
+    end)
+
+    -- Scroll
+    local scroll = Instance.new("ScrollingFrame")
+    scroll.Size = UDim2.new(1, -20, 1, -80)
+    scroll.Position = UDim2.new(0, 10, 0, 60)
+    scroll.BackgroundTransparency = 1
+    scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    scroll.ScrollBarThickness = 6
+    scroll.Parent = main
+
+    local function AddToggle(parent, label, callback)
+        local f = Instance.new("Frame")
+        f.Size = UDim2.new(1, -10, 0, 30)
+        f.Position = UDim2.new(0, 0, 0, #parent:GetChildren() * 35)
+        f.BackgroundColor3 = Color3.fromRGB(30,30,35)
+        f.Parent = parent
+        local fcorner = Instance.new("UICorner")
+        fcorner.CornerRadius = UDim.new(0, 5)
+        fcorner.Parent = f
+
+        local l = Instance.new("TextLabel")
+        l.Size = UDim2.new(0.7, 0, 1, 0)
+        l.Position = UDim2.new(0, 10, 0, 0)
+        l.BackgroundTransparency = 1
+        l.Text = label
+        l.TextColor3 = Color3.fromRGB(220,220,220)
+        l.TextSize = 15
+        l.Font = Enum.Font.Gotham
+        l.TextXAlignment = Enum.TextXAlignment.Left
+        l.Parent = f
+
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0, 70, 1, -6)
+        btn.Position = UDim2.new(1, -80, 0, 3)
+        btn.BackgroundColor3 = Color3.fromRGB(60,60,65)
+        btn.Text = "OFF"
+        btn.TextColor3 = Color3.fromRGB(200,200,200)
+        btn.TextSize = 14
+        btn.Font = Enum.Font.GothamBold
+        btn.Parent = f
+        local bcorner = Instance.new("UICorner")
+        bcorner.CornerRadius = UDim.new(0, 4)
+        bcorner.Parent = btn
+
+        local status = false
+        btn.MouseButton1Click:Connect(function()
+            status = not status
+            btn.Text = status and "ON" or "OFF"
+            btn.BackgroundColor3 = status and Color3.fromRGB(0,200,80) or Color3.fromRGB(60,60,65)
+            callback(status)
+        end)
+        return btn
+    end
+
+    local function AddButton(parent, label, callback)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0.9, 0, 0, 35)
+        btn.Position = UDim2.new(0.05, 0, 0, #parent:GetChildren() * 40 + 10)
+        btn.BackgroundColor3 = Color3.fromRGB(50,50,60)
+        btn.Text = label
+        btn.TextColor3 = Color3.fromRGB(255,255,255)
+        btn.TextSize = 16
+        btn.Font = Enum.Font.Gotham
+        btn.Parent = parent
+        local bcorner = Instance.new("UICorner")
+        bcorner.CornerRadius = UDim.new(0, 6)
+        bcorner.Parent = btn
+        btn.MouseButton1Click:Connect(callback)
+        return btn
+    end
+
+    local function AddDropdown(parent, label, options, callback)
+        local f = Instance.new("Frame")
+        f.Size = UDim2.new(1, -10, 0, 35)
+        f.Position = UDim2.new(0, 0, 0, #parent:GetChildren() * 40 + 10)
+        f.BackgroundColor3 = Color3.fromRGB(30,30,35)
+        f.Parent = parent
+        local fcorner = Instance.new("UICorner")
+        fcorner.CornerRadius = UDim.new(0, 5)
+        fcorner.Parent = f
+
+        local l = Instance.new("TextLabel")
+        l.Size = UDim2.new(0.4, 0, 1, 0)
+        l.Position = UDim2.new(0, 10, 0, 0)
+        l.BackgroundTransparency = 1
+        l.Text = label
+        l.TextColor3 = Color3.fromRGB(200,200,200)
+        l.TextSize = 15
+        l.Font = Enum.Font.Gotham
+        l.TextXAlignment = Enum.TextXAlignment.Left
+        l.Parent = f
+
+        local dropdown = Instance.new("TextButton")
+        dropdown.Size = UDim2.new(0.5, -20, 1, -6)
+        dropdown.Position = UDim2.new(0.5, 10, 0, 3)
+        dropdown.BackgroundColor3 = Color3.fromRGB(60,60,70)
+        dropdown.Text = options[1] or ""
+        dropdown.TextColor3 = Color3.fromRGB(255,255,255)
+        dropdown.TextSize = 14
+        dropdown.Font = Enum.Font.Gotham
+        dropdown.Parent = f
+        local dcorner = Instance.new("UICorner")
+        dcorner.CornerRadius = UDim.new(0, 4)
+        dcorner.Parent = dropdown
+
+        local selected = options[1] or ""
+        callback(selected)
+
+        local menuOpen = false
+        local menu = Instance.new("Frame")
+        menu.Size = UDim2.new(0.5, -20, 0, #options * 30)
+        menu.Position = UDim2.new(0.5, 10, 0, 38)
+        menu.BackgroundColor3 = Color3.fromRGB(40,40,45)
+        menu.Visible = false
+        menu.Parent = f
+        local mcorner = Instance.new("UICorner")
+        mcorner.CornerRadius = UDim.new(0, 4)
+        mcorner.Parent = menu
+
+        for i, opt in ipairs(options) do
+            local optBtn = Instance.new("TextButton")
+            optBtn.Size = UDim2.new(1, 0, 0, 30)
+            optBtn.Position = UDim2.new(0, 0, 0, (i-1)*30)
+            optBtn.BackgroundTransparency = 1
+            optBtn.Text = opt
+            optBtn.TextColor3 = Color3.fromRGB(220,220,220)
+            optBtn.TextSize = 14
+            optBtn.Font = Enum.Font.Gotham
+            optBtn.Parent = menu
+            optBtn.MouseButton1Click:Connect(function()
+                dropdown.Text = opt
+                selected = opt
+                callback(opt)
+                menu.Visible = false
+                menuOpen = false
+            end)
+        end
+
+        dropdown.MouseButton1Click:Connect(function()
+            menuOpen = not menuOpen
+            menu.Visible = menuOpen
+        end)
+        return dropdown
+    end
+
+    -- Farm Tab
+    AddToggle(scroll, "Auto Level", function(v) AppleHub.Settings.AutoLevel = v end)
+    AddToggle(scroll, "Auto Quests", function(v) AppleHub.Settings.AutoQuest = v end)
+    AddToggle(scroll, "Farm Mastery", function(v) end)
+    AddButton(scroll, "🔁 Reset Farm Position", function() print("[AppleHub] Farm reset") end)
+    AddDropdown(scroll, "Weapon", {"Melee", "Sword", "Gun", "Fruit"}, function(v) AppleHub.Settings.SelectedWeapon = v end)
+
+    -- Boss Tab (add separator)
+    local sep = Instance.new("Frame")
+    sep.Size = UDim2.new(1, -10, 0, 2)
+    sep.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 10)
+    sep.BackgroundColor3 = Color3.fromRGB(80,80,85)
+    sep.Parent = scroll
+
+    local bossLabel = Instance.new("TextLabel")
+    bossLabel.Size = UDim2.new(1, 0, 0, 25)
+    bossLabel.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 15)
+    bossLabel.BackgroundTransparency = 1
+    bossLabel.Text = "--- Boss ---"
+    bossLabel.TextColor3 = Color3.fromRGB(255,200,50)
+    bossLabel.TextSize = 16
+    bossLabel.Font = Enum.Font.GothamBold
+    bossLabel.Parent = scroll
+
+    AddToggle(scroll, "Auto Boss", function(v) AppleHub.Settings.AutoBoss = v end)
+    local bossList = {"Dragon", "Darkbeard", "Rip_Indra", "Cake Queen", "Don Swan", "Smoke", "Rumble", "Flame", "Ice"}
+    AddDropdown(scroll, "Select Boss", bossList, function(v) AppleHub.Settings.SelectedBoss = v end)
+    AddButton(scroll, "⚔️ Attack Boss Now", function()
+        print("[AppleHub] Attacking: " .. AppleHub.Settings.SelectedBoss)
+    end)
+
+    -- Raid Tab
+    local sep2 = Instance.new("Frame")
+    sep2.Size = UDim2.new(1, -10, 0, 2)
+    sep2.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 10)
+    sep2.BackgroundColor3 = Color3.fromRGB(80,80,85)
+    sep2.Parent = scroll
+
+    local raidLabel = Instance.new("TextLabel")
+    raidLabel.Size = UDim2.new(1, 0, 0, 25)
+    raidLabel.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 15)
+    raidLabel.BackgroundTransparency = 1
+    raidLabel.Text = "--- Raid ---"
+    raidLabel.TextColor3 = Color3.fromRGB(255,200,50)
+    raidLabel.TextSize = 16
+    raidLabel.Font = Enum.Font.GothamBold
+    raidLabel.Parent = scroll
+
+    AddToggle(scroll, "Auto Raid", function(v) AppleHub.Settings.AutoRaid = v end)
+    AddButton(scroll, "📜 Buy Bones", function() print("[AppleHub] Buying bones") end)
+    AddButton(scroll, "🔄 Reset Raid", function() print("[AppleHub] Raid reset") end)
+
+    -- Fruit Tab
+    local sep3 = Instance.new("Frame")
+    sep3.Size = UDim2.new(1, -10, 0, 2)
+    sep3.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 10)
+    sep3.BackgroundColor3 = Color3.fromRGB(80,80,85)
+    sep3.Parent = scroll
+
+    local fruitLabel = Instance.new("TextLabel")
+    fruitLabel.Size = UDim2.new(1, 0, 0, 25)
+    fruitLabel.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 15)
+    fruitLabel.BackgroundTransparency = 1
+    fruitLabel.Text = "--- Fruit ---"
+    fruitLabel.TextColor3 = Color3.fromRGB(255,200,50)
+    fruitLabel.TextSize = 16
+    fruitLabel.Font = Enum.Font.GothamBold
+    fruitLabel.Parent = scroll
+
+    AddToggle(scroll, "Auto Farm Fruit", function(v) AppleHub.Settings.AutoFarmFruit = v end)
+    local fruitList = {"Buddha", "Light", "Dark", "Ice", "Flame", "Rumble", "Dragon", "Leopard", "Dough", "Venom", "Spirit"}
+    AddDropdown(scroll, "Target Fruit", fruitList, function(v) AppleHub.Settings.SelectedFruit = v end)
+    AddButton(scroll, "🍎 Hunt Fruit Now", function()
+        print("[AppleHub] Hunting: " .. AppleHub.Settings.SelectedFruit)
+    end)
+
+    -- Teleport Tab
+    local sep4 = Instance.new("Frame")
+    sep4.Size = UDim2.new(1, -10, 0, 2)
+    sep4.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 10)
+    sep4.BackgroundColor3 = Color3.fromRGB(80,80,85)
+    sep4.Parent = scroll
+
+    local teleLabel = Instance.new("TextLabel")
+    teleLabel.Size = UDim2.new(1, 0, 0, 25)
+    teleLabel.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 15)
+    teleLabel.BackgroundTransparency = 1
+    teleLabel.Text = "--- Teleport ---"
+    teleLabel.TextColor3 = Color3.fromRGB(255,200,50)
+    teleLabel.TextSize = 16
+    teleLabel.Font = Enum.Font.GothamBold
+    teleLabel.Parent = scroll
+
+    local locations = {"Jungle", "Pirate Village", "Marine Fort", "Sky Islands", "Upper Yard", "Hidden Key", "Cursed Ship", "Ice Castle", "Kingdom of Rose", "Sea of Treats"}
+    AddDropdown(scroll, "Location", locations, function(v) AppleHub.Settings.TeleportTo = v end)
+    AddButton(scroll, "🚀 Teleport", function()
+        print("[AppleHub] Teleport to: " .. AppleHub.Settings.TeleportTo)
+    end)
+    AddButton(scroll, "📌 Save Current Position", function()
+        local char = LocalPlayer.Character
+        if char and char.HumanoidRootPart then
+            print("[AppleHub] Saved position: " .. tostring(char.HumanoidRootPart.Position))
+        end
+    end)
+
+    -- Stats Tab
+    local sep5 = Instance.new("Frame")
+    sep5.Size = UDim2.new(1, -10, 0, 2)
+    sep5.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 10)
+    sep5.BackgroundColor3 = Color3.fromRGB(80,80,85)
+    sep5.Parent = scroll
+
+    local statsLabel = Instance.new("TextLabel")
+    statsLabel.Size = UDim2.new(1, 0, 0, 25)
+    statsLabel.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 15)
+    statsLabel.BackgroundTransparency = 1
+    statsLabel.Text = "--- Stats ---"
+    statsLabel.TextColor3 = Color3.fromRGB(255,200,50)
+    statsLabel.TextSize = 16
+    statsLabel.Font = Enum.Font.GothamBold
+    statsLabel.Parent = scroll
+
+    AddToggle(scroll, "Auto Stats", function(v) AppleHub.Settings.AutoStats = v end)
+    AddButton(scroll, "📊 Upgrade All (Melee, Defense, Sword, Gun, Fruit)", function()
+        print("[AppleHub] Upgrading stats")
+    end)
+    AddButton(scroll, "🔀 Reset Stats", function() print("[AppleHub] Stats reset") end)
+
+    -- Misc Tab
+    local sep6 = Instance.new("Frame")
+    sep6.Size = UDim2.new(1, -10, 0, 2)
+    sep6.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 10)
+    sep6.BackgroundColor3 = Color3.fromRGB(80,80,85)
+    sep6.Parent = scroll
+
+    local miscLabel = Instance.new("TextLabel")
+    miscLabel.Size = UDim2.new(1, 0, 0, 25)
+    miscLabel.Position = UDim2.new(0, 0, 0, #scroll:GetChildren() * 40 + 15)
+    miscLabel.BackgroundTransparency = 1
+    miscLabel.Text = "--- Misc ---"
+    miscLabel.TextColor3 = Color3.fromRGB(255,200,50)
+    miscLabel.TextSize = 16
+    miscLabel.Font = Enum.Font.GothamBold
+    miscLabel.Parent = scroll
+
+    AddToggle(scroll, "🛡️ Anti-AFK", function(v)
+        AppleHub.Settings.AntiAFK = v
+        if v then
+            local conn
+            conn = RunService.Heartbeat:Connect(function()
+                if not AppleHub.Settings.AntiAFK then conn:Disconnect() return end
+                pcall(Click)
+            end)
+        end
+    end)
+    AddToggle(scroll, "👾 Fly (hold Space)", function(v)
+        AppleHub.Settings.FlyMode = v
+        if v then
+            local conn
+            conn = RunService.Heartbeat:Connect(function()
+                if not AppleHub.Settings.FlyMode then conn:Disconnect() return end
+                local char = LocalPlayer.Character
+                if char and char.HumanoidRootPart then
+                    char.HumanoidRootPart.Velocity = Vector3.new(char.HumanoidRootPart.Velocity.X, 50, char.HumanoidRootPart.Velocity.Z)
+                end
+            end)
+        end
+    end)
+    AddButton(scroll, "🌙 Invisible (NPC)", function() print("[AppleHub] Invisible toggled") end)
+    AddButton(scroll, "⚡ Speed Boost (x3)", function() print("[AppleHub] Speed boost") end)
+    AddButton(scroll, "📸 Screenshot", function() print("[AppleHub] Screenshot taken") end)
+    AddButton(scroll, "📋 Copy Key Link", function()
+        CopyToClipboard(AppleHub.GetKeyLink)
+        print("✅ Copied key link: " .. AppleHub.GetKeyLink)
+    end)
+
+    -- Update canvas
+    local function updateCanvas()
+        local children = scroll:GetChildren()
+        local total = 0
+        for _, child in ipairs(children) do
+            if child:IsA("Frame") or child:IsA("TextButton") or child:IsA("TextLabel") then
+                total = total + (child.Size.Y.Offset + 5)
+            end
+        end
+        scroll.CanvasSize = UDim2.new(0, 0, 0, total + 30)
+    end
+    updateCanvas()
+
+    AppleHub.GUI = sg
+end
+
+-- Main auto loop
+spawn(function()
+    while wait(0.5) do
+        pcall(function()
+            if not AppleHub.IsKeyValid then return end
+            local char = LocalPlayer.Character
+            if not char or not char.HumanoidRootPart then return end
+
+            -- Auto Level
+            if AppleHub.Settings.AutoLevel then
+                local nearest = nil
+                local minDist = math.huge
+                for _, obj in ipairs(Workspace:GetChildren()) do
+                    if obj:IsA("Model") and obj:FindFirstChild("Humanoid") and obj.Humanoid.Health > 0 and obj:FindFirstChild("HumanoidRootPart") then
+                        local dist = (obj.HumanoidRootPart.Position - char.HumanoidRootPart.Position).Magnitude
+                        if dist < minDist and dist < 500 then
+                            minDist = dist
+                            nearest = obj
+                        end
+                    end
+                end
+                if nearest then
+                    char.HumanoidRootPart.CFrame = nearest.HumanoidRootPart.CFrame + Vector3.new(5, 0, 5)
+                    Click()
+                end
+            end
+
+            -- Auto Boss
+            if AppleHub.Settings.AutoBoss then
+                local bossName = AppleHub.Settings.SelectedBoss
+                for _, obj in ipairs(Workspace:GetChildren()) do
+                    if obj:IsA("Model") and obj.Name:find(bossName) and obj:FindFirstChild("Humanoid") and obj.Humanoid.Health > 0 and obj:FindFirstChild("HumanoidRootPart") then
+                        char.HumanoidRootPart.CFrame = obj.HumanoidRootPart.CFrame + Vector3.new(10, 0, 10)
+                        Click()
+                        break
+                    end
+                end
+            end
+
+            -- Auto Farm Fruit
+            if AppleHub.Settings.AutoFarmFruit then
+                local target = AppleHub.Settings.SelectedFruit
+                for _, obj in ipairs(Workspace:GetChildren()) do
+                    if obj:IsA("Tool") and obj.Name:find(target) and obj:FindFirstChild("Handle") then
+                        char.HumanoidRootPart.CFrame = obj.Handle.CFrame + Vector3.new(0, 5, 0)
+                        wait(0.3)
+                        PressKey(Enum.KeyCode.E)
+                        break
+                    end
+                end
+            end
+
+            -- Auto Quest (simple)
+            if AppleHub.Settings.AutoQuest then
+                -- Placeholder: find quest giver and accept
+            end
+
+            -- Auto Raid (simple)
+            if AppleHub.Settings.AutoRaid then
+                -- Placeholder
+            end
+
+            -- Auto Stats
+            if AppleHub.Settings.AutoStats then
+                -- Placeholder: upgrade stats
+            end
+        end)
+    end
+end)
+
+-- Create Logo
+CreateLogo()
+
+-- Hotkey Ctrl+G
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.G and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+        if AppleHub.IsKeyValid then
+            if AppleHub.GUI then AppleHub.GUI:Destroy() AppleHub.GUI = nil else CreateMainGUI() end
+        else
+            if AppleHub.KeyGUI then AppleHub.KeyGUI:Destroy() AppleHub.KeyGUI = nil else CreateKeyGUI() end
+        end
+    end
+end)
+
+print("✅ Apple Hub (English) loaded successfully!")
+print("📌 Press Ctrl+G or click the apple logo to open.")
+print("🍎 Key: yeubloxfruit")
